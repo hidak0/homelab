@@ -1,0 +1,29 @@
+services:
+  app:
+    build: ./hello-app
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://hello:${POSTGRES_PASSWORD}@db:5432/hello
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: hello
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: hello
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hello -d hello"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  volumes:
+    db-data:
